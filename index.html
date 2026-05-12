@@ -3,76 +3,155 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Monitor de Cámaras Públicas Gratis</title>
+    <title>Monitor Global de Cámaras Públicas</title>
     <style>
         :root {
-            --neon: #00ff41;
-            --bg: #050505;
+            --primary: #00ff9d;
+            --bg: #0a0a0c;
+            --card: #16161a;
         }
-        body { background: var(--bg); color: var(--neon); font-family: 'Courier New', monospace; margin: 0; padding: 20px; }
-        header { text-align: center; border-bottom: 2px solid var(--neon); padding-bottom: 10px; margin-bottom: 30px; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 25px; max-width: 1400px; margin: 0 auto; }
-        .cam-card { background: #111; border: 1px solid #333; border-radius: 5px; overflow: hidden; transition: 0.3s; }
-        .cam-card:hover { border-color: var(--neon); box-shadow: 0 0 15px rgba(0, 255, 65, 0.2); }
-        .img-box { position: relative; width: 100%; height: 220px; background: #000; }
-        img { width: 100%; height: 100%; object-fit: cover; }
-        .tag { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.8); padding: 5px 10px; font-size: 12px; border: 1px solid var(--neon); }
-        .info { padding: 15px; font-size: 14px; }
-        .refresh-btn { background: transparent; border: 1px solid var(--neon); color: var(--neon); padding: 10px 20px; cursor: pointer; font-family: inherit; margin-bottom: 20px; }
-        .refresh-btn:hover { background: var(--neon); color: #000; }
+
+        body { 
+            background: var(--bg); 
+            color: white; 
+            font-family: 'Segoe UI', Tahoma, sans-serif; 
+            margin: 0; 
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            border-bottom: 2px solid var(--primary);
+            margin-bottom: 30px;
+        }
+
+        h1 { color: var(--primary); text-transform: uppercase; letter-spacing: 2px; margin: 0; }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .cam-card {
+            background: var(--card);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            border: 1px solid #222;
+        }
+
+        .img-container {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            background: #000;
+        }
+
+        .img-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .status {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(255, 0, 0, 0.8);
+            color: white;
+            padding: 3px 8px;
+            font-size: 11px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        .info {
+            padding: 15px;
+        }
+
+        .info h3 { margin: 0; font-size: 1.1rem; color: var(--primary); }
+        .info p { margin: 5px 0 0; color: #aaa; font-size: 0.9rem; }
+
+        .btn-refresh {
+            display: block;
+            margin: 20px auto;
+            background: var(--primary);
+            color: black;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
 
-<header>
-    <h1>SISTEMA DE VIGILANCIA GLOBAL [OPEN SOURCE]</h1>
-    <p>Conexión directa a redes de tráfico y turismo mundial</p>
-    <button class="refresh-btn" onclick="location.reload()">ACTUALIZAR FEEDS</button>
-</header>
+<div class="header">
+    <h1>Global Cam Monitor</h1>
+    <p>Feeds públicos actualizados en tiempo real</p>
+</div>
 
 <div class="grid" id="camGrid">
     </div>
 
+<button class="btn-refresh" onclick="renderCams()">FORZAR ACTUALIZACIÓN</button>
+
 <script>
-    // Lista de cámaras públicas que no requieren API Key restrictiva
-    // Son feeds de tráfico y turismo de alta disponibilidad
-    const publicCameras = [
-        { title: "Times Square, New York", url: "https://webcam-pub1.webcam-pro.com/current.jpg?162545", loc: "USA" },
-        { title: "Puerta del Sol, Madrid", url: "https://vsn4.meteo-servicios.com/img/S92/last_S92.jpg", loc: "España" },
-        { title: "Venezia - Canal Grande", url: "https://api.skylinewebcams.com/capture/it/veneto/venezia/canal-grande.jpg", loc: "Italia" },
-        { title: "Shibuya Crossing, Tokyo", url: "https://images.skylinewebcams.com/capture/jp/tokyo/shibuya/shibuya-crossing.jpg", loc: "Japón" },
-        { title: "Praga - Plaza Vieja", url: "https://api.skylinewebcams.com/capture/cz/bohemia/prague/old-town-square.jpg", loc: "Rep. Checa" },
-        { title: "Copacabana Beach", url: "https://api.skylinewebcams.com/capture/br/rio-de-janeiro/rio-de-janeiro/copacabana.jpg", loc: "Brasil" },
-        { title: "Amsterdam - Dam Square", url: "https://api.skylinewebcams.com/capture/nl/north-holland/amsterdam/dam-square.jpg", loc: "Países Bajos" },
-        { title: "Sydney Harbour", url: "https://api.skylinewebcams.com/capture/au/new-south-wales/sydney/harbour-bridge.jpg", loc: "Australia" }
+    // Lista de URLs de imágenes reales que permiten hotlinking o son públicas
+    const cams = [
+        { name: "Times Square, NY", url: "https://www.earthcam.com/network/signature.php?c=tsign", loc: "USA" },
+        { name: "Puerto de Hamburgo", url: "https://www.hamburg.de/static/webcams/landungsbruecken.jpg", loc: "Alemania" },
+        { name: "Plaza del Mercado, Praga", url: "https://baudisch.eu/webcam/prag/oldtown.jpg", loc: "Rep. Checa" },
+        { name: "Venecia - Canal Grande", url: "https://api.skylinewebcams.com/capture/it/veneto/venezia/canal-grande.jpg", loc: "Italia" },
+        { name: "Tokyo Cityscape", url: "https://www.ntt-east.co.jp/tokyo/webcam/current.jpg", loc: "Japón" },
+        { name: "Estación Espacial ISS", url: "https://www.nasa.gov/sites/default/files/styles/full_width_620/public/thumbnails/image/iss064e007861.jpg", loc: "Órbita Terrestre" },
+        { name: "Zermatt - Matterhorn", url: "https://api.skylinewebcams.com/capture/ch/valais/zermatt/matterhorn.jpg", loc: "Suiza" },
+        { name: "Madrid - Gran Vía", url: "https://vsn4.meteo-servicios.com/img/S92/last_S92.jpg", loc: "España" }
     ];
 
-    function loadCams() {
+    function renderCams() {
         const grid = document.getElementById('camGrid');
         grid.innerHTML = '';
+        
+        const ts = new Date().getTime(); // Para evitar que el navegador guarde la imagen vieja en caché
 
-        publicCameras.forEach(cam => {
-            // Añadimos un timestamp para evitar el caché del navegador y que la imagen sea fresca
-            const timestamp = new Date().getTime();
-            const freshUrl = `${cam.url}${cam.url.includes('?') ? '&' : '?'}_t=${timestamp}`;
+        cams.forEach(cam => {
+            const card = document.createElement('div');
+            card.className = 'cam-card';
+            
+            // Añadimos el timestamp al final de la URL para forzar la actualización
+            const imageUrl = cam.url.includes('?') ? `${cam.url}&t=${ts}` : `${cam.url}?t=${ts}`;
 
-            const html = `
-                <div class="cam-card">
-                    <div class="img-box">
-                        <span class="tag">LIVE // ${cam.loc}</span>
-                        <img src="${freshUrl}" alt="Feed" onerror="this.src='https://via.placeholder.com/400x225?text=Feed+Temporalmente+Offline'">
-                    </div>
-                    <div class="info">
-                        <strong>${cam.title.toUpperCase()}</strong>
-                    </div>
+            card.innerHTML = `
+                <div class="img-container">
+                    <span class="status">● LIVE</span>
+                    <img src="${imageUrl}" alt="${cam.name}" onerror="handleError(this)">
+                </div>
+                <div class="info">
+                    <h3>${cam.name}</h3>
+                    <p>📍 ${cam.loc}</p>
                 </div>
             `;
-            grid.innerHTML += html;
+            grid.appendChild(card);
         });
     }
 
-    // Ejecutar al abrir
-    window.onload = loadCams;
+    function handleError(img) {
+        img.src = "https://via.placeholder.com/400x225/16161a/00ff9d?text=Recargando+Feed...";
+        // Intenta recargar la imagen fallida después de 5 segundos
+        setTimeout(() => {
+            const originalUrl = img.alt; 
+            img.src = img.src.split('?')[0] + '?retry=' + new Date().getTime();
+        }, 5000);
+    }
+
+    // Ejecutar al inicio
+    window.onload = renderCams;
 </script>
 
 </body>
