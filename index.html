@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitor de Cámaras Públicas Gratis</title>
+    <style>
+        :root {
+            --neon: #00ff41;
+            --bg: #050505;
+        }
+        body { background: var(--bg); color: var(--neon); font-family: 'Courier New', monospace; margin: 0; padding: 20px; }
+        header { text-align: center; border-bottom: 2px solid var(--neon); padding-bottom: 10px; margin-bottom: 30px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 25px; max-width: 1400px; margin: 0 auto; }
+        .cam-card { background: #111; border: 1px solid #333; border-radius: 5px; overflow: hidden; transition: 0.3s; }
+        .cam-card:hover { border-color: var(--neon); box-shadow: 0 0 15px rgba(0, 255, 65, 0.2); }
+        .img-box { position: relative; width: 100%; height: 220px; background: #000; }
+        img { width: 100%; height: 100%; object-fit: cover; }
+        .tag { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.8); padding: 5px 10px; font-size: 12px; border: 1px solid var(--neon); }
+        .info { padding: 15px; font-size: 14px; }
+        .refresh-btn { background: transparent; border: 1px solid var(--neon); color: var(--neon); padding: 10px 20px; cursor: pointer; font-family: inherit; margin-bottom: 20px; }
+        .refresh-btn:hover { background: var(--neon); color: #000; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>SISTEMA DE VIGILANCIA GLOBAL [OPEN SOURCE]</h1>
+    <p>Conexión directa a redes de tráfico y turismo mundial</p>
+    <button class="refresh-btn" onclick="location.reload()">ACTUALIZAR FEEDS</button>
+</header>
+
+<div class="grid" id="camGrid">
+    </div>
+
+<script>
+    // Lista de cámaras públicas que no requieren API Key restrictiva
+    // Son feeds de tráfico y turismo de alta disponibilidad
+    const publicCameras = [
+        { title: "Times Square, New York", url: "https://webcam-pub1.webcam-pro.com/current.jpg?162545", loc: "USA" },
+        { title: "Puerta del Sol, Madrid", url: "https://vsn4.meteo-servicios.com/img/S92/last_S92.jpg", loc: "España" },
+        { title: "Venezia - Canal Grande", url: "https://api.skylinewebcams.com/capture/it/veneto/venezia/canal-grande.jpg", loc: "Italia" },
+        { title: "Shibuya Crossing, Tokyo", url: "https://images.skylinewebcams.com/capture/jp/tokyo/shibuya/shibuya-crossing.jpg", loc: "Japón" },
+        { title: "Praga - Plaza Vieja", url: "https://api.skylinewebcams.com/capture/cz/bohemia/prague/old-town-square.jpg", loc: "Rep. Checa" },
+        { title: "Copacabana Beach", url: "https://api.skylinewebcams.com/capture/br/rio-de-janeiro/rio-de-janeiro/copacabana.jpg", loc: "Brasil" },
+        { title: "Amsterdam - Dam Square", url: "https://api.skylinewebcams.com/capture/nl/north-holland/amsterdam/dam-square.jpg", loc: "Países Bajos" },
+        { title: "Sydney Harbour", url: "https://api.skylinewebcams.com/capture/au/new-south-wales/sydney/harbour-bridge.jpg", loc: "Australia" }
+    ];
+
+    function loadCams() {
+        const grid = document.getElementById('camGrid');
+        grid.innerHTML = '';
+
+        publicCameras.forEach(cam => {
+            // Añadimos un timestamp para evitar el caché del navegador y que la imagen sea fresca
+            const timestamp = new Date().getTime();
+            const freshUrl = `${cam.url}${cam.url.includes('?') ? '&' : '?'}_t=${timestamp}`;
+
+            const html = `
+                <div class="cam-card">
+                    <div class="img-box">
+                        <span class="tag">LIVE // ${cam.loc}</span>
+                        <img src="${freshUrl}" alt="Feed" onerror="this.src='https://via.placeholder.com/400x225?text=Feed+Temporalmente+Offline'">
+                    </div>
+                    <div class="info">
+                        <strong>${cam.title.toUpperCase()}</strong>
+                    </div>
+                </div>
+            `;
+            grid.innerHTML += html;
+        });
+    }
+
+    // Ejecutar al abrir
+    window.onload = loadCams;
+</script>
+
+</body>
+</html>
